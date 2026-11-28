@@ -10,8 +10,11 @@ namespace Tops\sys;
 
 
 use Exception;
+use function PHPUnit\Framework\directoryExists;
+
 class TPath
 {
+    const SECURE_DIRECTORY = 'pnutsecurity';
     const dont_normalize = false;
     const normalize_with_exception = 1;
     const normalize_no_exception = 2;
@@ -144,7 +147,7 @@ class TPath
         return self::stripDriveLetter($real) ;
     }
 
-    public static function combine($path1,$path2,$mode=self::normalize_with_exception) {
+    public static function combine($path1,$path2,$mode=self::normalize_with_exception) : string {
         $combined = "$path1/$path2";
         if ($mode===self::dont_normalize) {
             return self::fixSlashes($combined);
@@ -282,16 +285,16 @@ class TPath
         if (empty($path)) {
             $path = __DIR__;
             while($path !== false) {
-                if (file_exists("$path/index.php")) {
+                if (file_exists($path. DIRECTORY_SEPARATOR. 'index.php')) {
                     break;
                 }
-                $path = realpath($path.'/..');
+                $path = realpath($path. DIRECTORY_SEPARATOR.'..');
             }
         }
         return self::normalize($path);
     }
 
-    public static function fromDocumentRoot($path) {
+    public static function fromDocumentRoot($path) : string {
         $root = self::getDocumentRoot();
         $path = self::normalize($path);
         if (str_starts_with($path,$root.'/')) {
@@ -304,4 +307,31 @@ class TPath
         $dir = self::fromDocumentRoot(dirname($path));
         return is_dir(self::fromDocumentRoot($dir));
     }
+
+    public static function getDocumentParent() {
+        $result = self::getDocumentRoot();
+        if ($result) {
+            $result = realpath($result . DIRECTORY_SEPARATOR. '..');
+            if ($result !== false) {
+                return self::normalize($result,self::normalize_no_exception);
+            }
+        }
+        return $result;
+    }
+    public static function getSecureDirectory() : string | false {
+        $dir = self::getDocumentParent();
+        $result = $dir.'/'.self::SECURE_DIRECTORY;
+        if (!file_exists($result)) {
+            $dir = realpath($dir . DIRECTORY_SEPARATOR. '..');
+            if ($dir === false) {
+                return false;
+            }
+            $result = $dir.DIRECTORY_SEPARATOR.self::SECURE_DIRECTORY;
+            if (!directoryExists($result)) {
+                return false;
+            }
+        }
+        return $result;
+    }
+
 }
