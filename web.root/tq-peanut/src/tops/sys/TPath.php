@@ -319,19 +319,24 @@ class TPath
         return $result;
     }
     public static function getSecureDirectory() : string | false {
-        $dir = self::getDocumentParent();
-        $result = $dir.'/'.self::SECURE_DIRECTORY;
-        if (!file_exists($result)) {
-            $dir = realpath($dir . DIRECTORY_SEPARATOR. '..');
+        if (defined('PNUT_SECURE_PATH')) {
+            return realpath( PNUT_SECURE_PATH.'/'.self::SECURE_DIRECTORY);
+        }
+        else {
+            $dir = self::getDocumentParent();
+            $result = $dir . '/' . self::SECURE_DIRECTORY;
+            if (is_dir($result)) {
+                return $result;
+            }
+            $dir = realpath($dir . DIRECTORY_SEPARATOR . '..');
             if ($dir === false) {
                 return false;
             }
-            $result = $dir.DIRECTORY_SEPARATOR.self::SECURE_DIRECTORY;
-            if (!directoryExists($result)) {
-                return false;
+            $result = $dir . DIRECTORY_SEPARATOR . self::SECURE_DIRECTORY;
+            if (is_dir($result)) {
+                return $result;
             }
+            return false;
         }
-        return $result;
     }
-
 }
