@@ -235,7 +235,6 @@ class TConfiguration
 
     public static function GetSecureSettings($fileName)
     {
-        // $securePath = TPath::getDocumentParent();
         $securePath = TPath::getSecureDirectory();
         if ($securePath === false) {
             return false;
