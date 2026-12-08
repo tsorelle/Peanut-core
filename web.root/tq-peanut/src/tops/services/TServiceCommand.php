@@ -10,6 +10,7 @@ namespace Tops\services;
 use Tops\sys\IUser;
 use Tops\sys\TL;
 use Tops\sys\TLanguage;
+use Tops\sys\TPath;
 use Tops\sys\TPermissionsManager;
 use Tops\sys\TSession;
 // use Tops\sys\IUser;
@@ -152,7 +153,7 @@ abstract class TServiceCommand {
 
     public function isAuthorized() {
 
-        if (empty($this->authorizations && empty($this->authorizedRoles))) {
+        if (empty($this->authorizations) && empty($this->authorizedRoles)) {
             return true;
         }
         /**
